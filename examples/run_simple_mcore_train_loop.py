@@ -105,6 +105,14 @@ def forward_step_func(data_iterator, model):
     return output_tensor, partial(loss_func, loss_mask)
 
 def save_distributed_checkpoint(checkpoint_path, gpt_model):
+    # sharded_strategy = dist_checkpointing.serialization.get_default_save_sharded_strategy("zarr")
+    # sharded_state_dict = gpt_model.sharded_state_dict(prefix="")
+    # dist_checkpointing.save(
+    #     sharded_state_dict=sharded_state_dict,
+    #     checkpoint_dir=checkpoint_path,
+    #     sharded_strategy=sharded_strategy,
+    #     async_sharded_save=False,
+    #     )
     sharded_state_dict = gpt_model.sharded_state_dict(prefix='')
     dist_checkpointing.save(sharded_state_dict=sharded_state_dict, checkpoint_dir=checkpoint_path)
 
@@ -147,7 +155,8 @@ if __name__ == "__main__":
         print(f'Losses reduced :  {losses_reduced}')
 
     # Saving the model
-    ckpt_path = os.getcwd() + '/ckpt'
+    # ckpt_path = os.getcwd() + '/ckpt'
+    ckpt_path = os.path.join("/workspace/checkpoints", "test_simple_loop")
     Path(ckpt_path).mkdir(exist_ok=True)
     save_distributed_checkpoint(gpt_model=gpt_model, checkpoint_path=ckpt_path)
 

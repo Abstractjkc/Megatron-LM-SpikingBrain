@@ -1,0 +1,27 @@
+FROM registry.cn-sh-01.sensecore.cn/ccr-panyuqi/ngc-pytoch:24.08-py3 
+# FROM nvcr.io/nvidia/pytorch:24.08-py3 
+
+WORKDIR /workspace
+
+ENV DEBIAN_FRONTEND=noninteractive
+
+# 5. 将本地的 flash-linear-attention 源代码复制到镜像中
+# 假设你的本地代码目录名为 flash-linear-attention，且与Dockerfile在同一目录
+COPY ./env/flash-linear-attention-modified /workspace/flash-linear-attention
+
+# 6.1 首先安装 setuptools 的指定版本
+RUN pip install setuptools==69.5.1 -i https://pypi.tuna.tsinghua.edu.cn/simple
+# 6.2 安装 transformers 和 datasets（不指定版本则安装最新版）
+RUN pip install transformers datasets==3.3.0 -i https://pypi.tuna.tsinghua.edu.cn/simple
+# 6.3 安装 triton
+RUN pip install triton==3.0.0 -i https://pypi.tuna.tsinghua.edu.cn/simple
+
+
+RUN cd /workspace/flash-linear-attention && \
+    SETUPTOOLS_ENABLE_FEATURES="legacy-editable" \
+    pip install -v -e . --no-build-isolation --no-deps
+
+RUN python -c "import transformers, datasets, triton; print('基础库导入成功')" && \
+    python -c "import fla; print('flash-linear-attention 版本:', fla.__version__ if hasattr(fla, '__version__') else 'N/A')"
+
+CMD ["/bin/bash"]

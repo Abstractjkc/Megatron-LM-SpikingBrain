@@ -185,6 +185,23 @@ class TransformerConfig(ModelParallelConfig):
     distribute_saved_activations: bool = None
     """If True, distribute recomputed activations across the model parallel group."""
 
+    # 2026/02/06 迁移 适配, 无实际实现
+    granular_recompute_norm: bool = False
+    """Granular recompute norm, such as layernorm, rmsnorm"""
+
+    granular_recompute_norm_num_layers: int = None
+    """Granular recompute norm num layers, can be used together with activation func recompute. """
+
+    granular_recompute_norm_num_layers_list: list = None
+    """unbalanced granular recompute norm num layers list, can be used together with activation func recompute. """
+    attention_offload: bool = False
+    """If True,swap activation when forward and backward"""
+    granular_attention_offload_num_stage: int = None
+    """Granular attention offload num layers. """
+
+
+    # 2026/02/06 recompute end
+ 
     ####################
     # fp8 related
     ####################
@@ -221,6 +238,18 @@ class TransformerConfig(ModelParallelConfig):
     ####################
     # MoE related
     ####################
+    #-----  2026/02/06 spb1 7b 迁移适配
+    moe_shared_expert_intermediate_size: int = None
+    """Shared expert total ffn hidden size.
+    It should be equal to 'num_shared_experts * ffn_size_of_each_shared_expert' if
+    there are multiple shared experts.
+    None means no shared expert."""
+
+    moe_shared_expert_overlap: bool = False
+    """Enable overlapping between shared expert computations and dispatcher communications.
+    Without this, the shared epxerts execute after the routed experts."""
+    #------- 2026/02/06 spb1 7b end
+
     moe_router_load_balancing_type: str = "aux_loss"
     """Determines the load balancing strategy for the router. "aux_loss" corresponds to the load
     balancing loss used in GShard and SwitchTransformer, "sinkhorn" corresponds to the balancing
